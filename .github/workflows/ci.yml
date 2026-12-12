@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - build: 22
+            runtime: 18
+          - build: 24
+            runtime: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.build }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # Exercise the shipped code on older supported runtimes. Only the test runner needs a newer Node.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.runtime }}
+      - name: Start the built MCP server and list its tools
+        run: node scripts/check-runtime.mjs

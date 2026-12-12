@@ -5,7 +5,7 @@ import { z } from "zod";
 import { type ApiResult, KhqrPayApi } from "./api.js";
 import { checkSignature } from "./signature.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 const DEFAULT_BASE = "https://khqrpay.dev";
 
 export type ServerOptions = {
@@ -114,7 +114,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     "get_payment",
     {
       title: "Get a payment",
-      description: `Reads one payment by its id: status (pending, scanned, paid, expired or failed), amounts, expiry, and whether it was paid late. ${readNote}`,
+      description: `Reads the current status, amounts, expiry and any monitoring_gap for a payment ID. Only payment.completed webhooks can include data.payment.late. If checks were interrupted, verify the deposit before requesting payment again. ${readNote}`,
       inputSchema: { id: z.string().min(1).describe("The payment's id.") },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
@@ -157,7 +157,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     "get_usage",
     {
       title: "Get plan usage",
-      description: "Shows the account's plan, its paid transactions used and left this period, and when the period ends. Only paid live payments count; test payments never do.",
+      description: "Shows the account plan, paid transactions used and left this period, and the period end. On Free, free_link can also show a separate monthly ABA account allowance. Only paid live payments count.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: true },
     },

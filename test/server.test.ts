@@ -41,6 +41,11 @@ describe("the tools", () => {
     expect(tools.map((t) => t.name).sort()).toEqual(["check_webhook_signature", "create_test_payment", "get_payment", "get_usage", "list_payments", "simulate_test_payment"]);
     const readOnly = Object.fromEntries(tools.map((t) => [t.name, t.annotations?.readOnlyHint]));
     expect(readOnly).toMatchObject({ create_test_payment: false, simulate_test_payment: false, get_payment: true, list_payments: true, get_usage: true, check_webhook_signature: true });
+    expect(client.getServerVersion()?.version).toBe("0.1.1");
+    const paymentHelp = tools.find((t) => t.name === "get_payment")?.description;
+    expect(paymentHelp).toContain("monitoring_gap");
+    expect(paymentHelp).toContain("Only payment.completed webhooks can include data.payment.late");
+    expect(tools.find((t) => t.name === "get_usage")?.description).toContain("free_link");
     // The read tools steer a model away from polling.
     for (const t of tools.filter((t) => ["get_payment", "list_payments"].includes(t.name))) expect(t.description).toMatch(/never poll/);
   });
